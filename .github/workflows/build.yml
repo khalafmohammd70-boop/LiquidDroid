@@ -30,12 +30,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android packages
+      - name: Configure Android SDK
         run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           yes | sdkmanager --licenses
+          sdkmanager --list
           sdkmanager \
             'platform-tools' \
             'platforms;android-37' \
@@ -71,3 +71,4 @@ jobs:
           name: LiquidDroid-APK
           path: project/LiquidDroid-main/gallery/build/outputs/apk/debug/gallery-debug.apk
           if-no-files-found: error
+          retention-days: 30
