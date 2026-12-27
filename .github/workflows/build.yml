@@ -1,0 +1,73 @@
+
+name: Build LiquidDroid APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'LiquidDroid-GitHub-Ready.zip'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -q LiquidDroid-GitHub-Ready.zip -d project
+          test -f project/LiquidDroid-main/gradlew
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager \
+            'platform-tools' \
+            'platforms;android-37' \
+            'platforms;android-37-ext1' \
+            'build-tools;37.0.0' \
+            'ndk;27.1.12297006' \
+            'cmake;3.22.1'
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup target add aarch64-linux-android --toolchain 1.99.1
+          rustup default 1.99.1
+
+      - name: Prepare Compose dependency
+        working-directory: project/LiquidDroid-main
+        run: |
+          if [ ! -f dependencies/compose/settings.gradle.kts ]; then
+            rm -rf dependencies/compose
+            git clone https://github.com/NEORUAA/Glasmio.git dependencies/compose
+            git -C dependencies/compose checkout 53cd0dd45f6cd39244bfd060a06a675632c2bcb1
+          fi
+
+      - name: Build APK
+        working-directory: project/LiquidDroid-main
+        run: |
+          chmod +x gradlew scripts/liquiddroid
+          ./scripts/liquiddroid :gallery:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiquidDroid-APK
+          path: project/LiquidDroid-main/gallery/build/outputs/apk/debug/gallery-debug.apk
+          if-no-files-found: error
