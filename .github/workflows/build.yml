@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'LiquidDroid-GitHub-Ready.zip'
+      - 'LiquidDroid-Arabic.zip'
       - '.github/workflows/build.yml'
 
 permissions:
@@ -19,9 +19,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Extract Arabic project
         run: |
-          unzip -q LiquidDroid-GitHub-Ready.zip -d project
+          unzip -q LiquidDroid-Arabic.zip -d project
           test -f project/LiquidDroid-main/gradlew
 
       - name: Setup Java 21
@@ -69,7 +69,7 @@ jobs:
             git -C dependencies/compose checkout 53cd0dd45f6cd39244bfd060a06a675632c2bcb1
           fi
 
-      - name: Build APK
+      - name: Build Arabic APK
         working-directory: project/LiquidDroid-main
         run: |
           chmod +x gradlew scripts/liquiddroid
@@ -78,7 +78,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: LiquidDroid-APK
+          name: LiquidDroid-Arabic-APK
           path: project/LiquidDroid-main/gallery/build/outputs/apk/debug/gallery-debug.apk
           if-no-files-found: error
           retention-days: 30
